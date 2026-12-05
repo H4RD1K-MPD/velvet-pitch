@@ -154,6 +154,8 @@ export const envSchema = z
     OTP_SENDER_ID: z.string().default('VELVETC'),
     OTP_WHATSAPP_TEMPLATE: z.string().default('velvet_otp'),
     OTP_SMS_TEMPLATE_ID: optStr,
+    DEMO_OTP_CODE: optStr,
+    DEMO_OTP_EMAILS: optStr,
     KYC_PROVIDER: z.enum(['cashfree', 'signzy', 'idfy']).default('cashfree'),
     KYC_API_KEY: optStr,
     FCM_PROJECT_ID: optStr,

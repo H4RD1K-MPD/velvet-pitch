@@ -3,6 +3,7 @@ import { emailSchema, indianMobileSchema, type OtpChannel, type OtpPurpose, type
 import { PrismaService } from '../../../infra/prisma/prisma.service.js';
 import { CryptoService } from '../../../infra/crypto/crypto.service.js';
 import { RedisService } from '../../../infra/redis/redis.service.js';
+import { ConfigService } from '../../../config/config.service.js';
 import { OtpProvider } from '../../../infra/otp/otp.provider.js';
 import { AppError } from '../../../common/errors.js';
 import { maskTarget } from '../../../common/mask.js';
@@ -13,6 +14,18 @@ const OTP_MAX_ATTEMPTS = 5;
 const SENDS_PER_10_MIN = 3;
 const SENDS_PER_DAY = 10;
 const SENDS_PER_IP_HOUR = 30;
+
+export function demoOtpCode(
+  env: { APP_ENV: string; DEMO_OTP_CODE?: string; DEMO_OTP_EMAILS?: string },
+  channel: OtpChannel,
+  target: string,
+): string | null {
+  if (env.APP_ENV === 'prod' || channel !== 'email') return null;
+  const code = env.DEMO_OTP_CODE?.trim();
+  if (!code || !/^\d{6}$/.test(code) || !env.DEMO_OTP_EMAILS) return null;
+  const emails = env.DEMO_OTP_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return emails.includes(target.trim().toLowerCase()) ? code : null;
+}
 
 export interface SignupPayload {
   type: 'creator' | 'brand';
@@ -37,6 +50,7 @@ export class OtpService {
     private readonly crypto: CryptoService,
     private readonly redis: RedisService,
     private readonly provider: OtpProvider,
+    private readonly config: ConfigService,
   ) {}
 
   normalizeTarget(channel: OtpChannel, identifier: string): { target: string; hash: string } {
@@ -130,7 +144,7 @@ export class OtpService {
     payloadEnc?: string | null;
   }): Promise<OtpSent> {
     await this.enforceLimits(input.targetHash, input.ip);
-    const code = this.crypto.randomDigits(6);
+    const code = demoOtpCode(this.config.env, input.channel, input.target) ?? this.crypto.randomDigits(6);
     const challenge = await this.prisma.otpChallenge.create({
       data: {
         channel: input.channel,

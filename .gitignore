@@ -68,3 +68,4 @@ velvet_pitch_app/coverage/
 velvet_pitch_app/testing/goldens/failures/
 plugin/**/.data/
 plugin/shared/gcp-dummy-sa.json
+velvet_pitch_app/android/.kotlin/

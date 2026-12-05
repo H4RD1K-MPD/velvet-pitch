@@ -12,6 +12,26 @@ Repository: https://github.com/H4RD1K-MPD/velvet-pitch
 
 ---
 
+## Live demo
+
+- Web: **https://velvetpitch.hy8red.in**
+- Android APK: https://github.com/ZUXXSU/Velvet-Pitch/releases/latest/download/velvet-pitch.apk
+
+| Role | Email | How to sign in |
+|---|---|---|
+| Brand (owner, Kaya Cosmetics) | `ananya@kaya.com` | Password `VelvetDemo@2026` |
+| Brand (campaign manager, Kaya Cosmetics) | `rishi@kaya.com` | Password `VelvetDemo@2026` |
+| Brand (owner, Nomad Threads) | `meera.kulkarni@nomadthreads.test` | Password `VelvetDemo@2026` |
+| Creator | `nehaglows@velvet-demo.test` | Sign in with email code, enter `246810` |
+| Creator | `aaravshoots@velvet-demo.test` | Sign in with email code, enter `246810` |
+| Creator | `ishitaeats@velvet-demo.test` | Sign in with email code, enter `246810` |
+
+- Admin and staff demo access is not public.
+- These accounts are shared and the demo data may be reset at any time. Do not enter real personal data.
+- Want a walkthrough or admin access? Use the contact form on the landing page.
+
+---
+
 ## Design
 
 All screens and motion live in Figma: **https://www.figma.com/design/nOieJmZpzrvaHFSxsBbjOK**

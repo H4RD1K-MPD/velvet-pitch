@@ -376,7 +376,7 @@ Campaign DTO (§2) gains `pageId?: string | null` and `page?: PageSummary | null
 
 ### Unified login (mobile app: one screen)
 1. `POST auth/otp/send { channel:'email'|'sms'|'whatsapp', identifier, purpose:'login' }` → `OtpSent` (works for creators and brand members; unknown identifiers still return `OtpSent` but never deliver — anti-enumeration).
-2. `POST auth/otp/verify { otpId, code }` → `AuthTokens`. Brand members may instead use `POST auth/login { email, password }` (→ `AuthTokens` or `{mfaRequired, mfaToken}` → `POST auth/mfa/verify`).
+2. `POST auth/otp/verify { otpId, code }` → `AuthTokens`. Demo OTP: when `APP_ENV` is not `prod` and both `DEMO_OTP_CODE` (6 digits) and `DEMO_OTP_EMAILS` (csv, case-insensitive) are set, email OTPs issued for listed addresses use `DEMO_OTP_CODE`; verification, expiry, attempts and rate limits are unchanged. Brand members may instead use `POST auth/login { email, password }` (→ `AuthTokens` or `{mfaRequired, mfaToken}` → `POST auth/mfa/verify`).
 3. `GET me/session` → route: `roles` has only `creator` → creator shell; only `brand` → brand shell; both (or >1 brand membership) → chooser, then `POST auth/switch-brand` for a non-active brand. `admin` users go to admin web (not in the app).
 
 ### Web sign-in for creators + brands (unified, 2026-11-27)
