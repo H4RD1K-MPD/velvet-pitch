@@ -11,8 +11,13 @@ export function throttlerOptions(redis: RedisService): ThrottlerModuleOptions {
   };
 }
 
-export const AuthThrottle = () => Throttle({ default: { limit: 10, ttl: 60_000 } });
-export const OtpThrottle = () => Throttle({ default: { limit: 5, ttl: 600_000 } });
+const envInt = (key: string, fallback: number) => {
+  const n = Number.parseInt(process.env[key] ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+
+export const AuthThrottle = () => Throttle({ default: { limit: envInt('AUTH_THROTTLE_LIMIT', 10), ttl: 60_000 } });
+export const OtpThrottle = () => Throttle({ default: { limit: envInt('OTP_THROTTLE_LIMIT', 5), ttl: 600_000 } });
 export const ExportThrottle = () => Throttle({ default: { limit: 10, ttl: 3_600_000 } });
 export const WebhookThrottle = () => Throttle({ default: { limit: 600, ttl: 60_000 } });
 

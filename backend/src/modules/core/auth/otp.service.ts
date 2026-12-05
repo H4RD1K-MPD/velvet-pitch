@@ -11,9 +11,13 @@ import { maskTarget } from '../../../common/mask.js';
 export const OTP_TTL_SEC = 300;
 export const OTP_RESEND_AFTER_SEC = 30;
 const OTP_MAX_ATTEMPTS = 5;
-const SENDS_PER_10_MIN = 3;
-const SENDS_PER_DAY = 10;
-const SENDS_PER_IP_HOUR = 30;
+const envInt = (key: string, fallback: number) => {
+  const n = Number.parseInt(process.env[key] ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+const SENDS_PER_10_MIN = envInt('OTP_SENDS_PER_10_MIN', 3);
+const SENDS_PER_DAY = envInt('OTP_SENDS_PER_DAY', 10);
+const SENDS_PER_IP_HOUR = envInt('OTP_SENDS_PER_IP_HOUR', 30);
 
 export function demoOtpCode(
   env: { APP_ENV: string; DEMO_OTP_CODE?: string; DEMO_OTP_EMAILS?: string },
