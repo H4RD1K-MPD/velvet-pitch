@@ -1,6 +1,7 @@
+import { pageMeta } from '@/lib/seo';
 import { LegalPage } from '@/features/legal/legal-page';
 
-export const metadata = { title: 'Terms of Service' };
+export const metadata = pageMeta('Terms of Service', 'Terms for using Velvet Pitch, the creator and brand influencer marketplace for paid and barter campaigns in India.', '/legal/terms/');
 
 export default function TermsPage() {
   return (

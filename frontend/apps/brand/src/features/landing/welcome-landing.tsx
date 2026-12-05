@@ -40,6 +40,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { PricingView } from '@/features/growth/pricing-view';
 import { routes } from '@/lib/routes';
+import { jsonLd, siteUrl } from '@/lib/seo';
 
 type Link_ = string | null;
 
@@ -291,6 +292,7 @@ const makerSocials = [
   { label: 'Instagram', handle: '@__h4rdik__', href: 'https://instagram.com/__h4rdik__' },
   { label: 'GitHub', handle: 'ZUXXSU', href: 'https://github.com/ZUXXSU' },
   { label: 'Figma', handle: 'All screens', href: 'https://www.figma.com/design/nOieJmZpzrvaHFSxsBbjOK' },
+  { label: 'Portfolio', handle: 'hy8red.in', href: 'https://hy8red.in' },
 ];
 
 const faq = [
@@ -317,6 +319,39 @@ const faq = [
   {
     q: 'I need something about this project. Who do I ask?',
     a: 'Just email me. Everything about this project for both creators and brands is on this page.',
+  },
+];
+
+const structuredData = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Velvet Pitch', url: `${siteUrl}/` },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Velvet Pitch',
+    url: `${siteUrl}/`,
+    logo: `${siteUrl}/icon-512.png`,
+    sameAs: ['https://github.com/ZUXXSU/Velvet-Pitch'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Velvet Pitch',
+    url: `${siteUrl}/`,
+    image: `${siteUrl}/og.png`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web, iOS, Android',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    author: {
+      '@type': 'Person',
+      name: 'Hardik Kolge',
+      url: 'https://hy8red.in',
+      sameAs: ['https://instagram.com/__h4rdik__', 'https://github.com/ZUXXSU'],
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
 ];
 
@@ -406,7 +441,12 @@ function Footer({ info }: { info: SiteInfo }) {
         ) : null}
       </div>
       <div className="mt-8 flex flex-col gap-2 border-t border-outline/40 pt-6 text-caption text-on-surface-variant sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} {info.about.name}</p>
+        <p>
+          © {new Date().getFullYear()} {info.about.name} · Made by{' '}
+          <a href="https://hy8red.in" target="_blank" rel="me noopener" className="font-semibold text-accent-text hover:underline">
+            Hardik Kolge · hy8red.in
+          </a>
+        </p>
         {maker.name ? (
           <p className="min-w-0">
             Built by{' '}
@@ -436,6 +476,7 @@ export function WelcomeLanding() {
 
   return (
     <GradientShell decorated>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 sm:px-6 lg:px-8">
         <header className="flex items-center justify-between gap-3 py-5">
           <Link href={routes.home} aria-label={`${info.about.name} home`}>
@@ -550,7 +591,7 @@ export function WelcomeLanding() {
             <GlassCard radius="xl" padding="lg">
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {makerSocials.map((s) => (
-                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className={pillButtonClass({ variant: 'ghost' })}>
+                  <a key={s.label} href={s.href} target="_blank" rel={s.label === 'Portfolio' ? 'me noopener' : 'noopener noreferrer'} className={pillButtonClass({ variant: 'ghost' })}>
                     {s.label} · {s.handle}
                   </a>
                 ))}

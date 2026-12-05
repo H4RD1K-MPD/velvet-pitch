@@ -1,6 +1,7 @@
+import { pageMeta } from '@/lib/seo';
 import { LegalPage } from '@/features/legal/legal-page';
 
-export const metadata = { title: 'Privacy Policy' };
+export const metadata = pageMeta('Privacy Policy', 'How Velvet Pitch collects, uses and protects data for brands and creators, including contact privacy, KYC and payments.', '/legal/privacy/');
 
 export default function PrivacyPage() {
   return (
