@@ -114,7 +114,7 @@ async function bootstrap(): Promise<void> {
 
   await new StaticWeb(config).register(fastify as never);
 
-  await app.listen({ port: config.get('PORT'), host: '0.0.0.0' });
+  await app.listen({ port: config.get('PORT'), host: config.get('HOST') });
   new NestLogger('Bootstrap').log(`${APP_NAME} API listening on :${config.get('PORT')} (${config.get('APP_ENV')}, ${config.get('CLOUD_PROVIDER')})`);
 }
 

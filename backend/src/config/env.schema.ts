@@ -38,6 +38,7 @@ export const envSchema = z
     CLOUD_PROVIDER: z.enum(['aws', 'azure', 'gcp']).default('aws'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     PORT: int(8080),
+    HOST: z.string().default('0.0.0.0'),
     PUBLIC_API_URL: z.url().default('http://localhost:8080'),
     PUBLIC_WEB_URL: z.url().default('http://localhost:8080'),
     PUBLIC_ADMIN_URL: z.url().default('http://localhost:8080/admin'),
