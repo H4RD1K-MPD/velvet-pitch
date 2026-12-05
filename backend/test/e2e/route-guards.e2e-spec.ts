@@ -27,6 +27,7 @@ const PUBLIC_ALLOWLIST = new Set([
   'WellKnownController.assetlinks',
   'PlatformController.report',
   'PublicSiteInfoController.get',
+  'PublicContactController.submit',
   'StoreController.catalog',
   'PublicCreatorsController.profile',
   'PublicCreatorsController.reviews',

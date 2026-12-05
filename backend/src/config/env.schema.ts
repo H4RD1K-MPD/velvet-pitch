@@ -228,6 +228,13 @@ export const envSchema = z
     SMTP_SECURE: bool(false),
     SMTP_USER: optStr,
     SMTP_PASS: optStr,
+    CONTACT_SMTP_HOST: z.string().default('smtpout.secureserver.net'),
+    CONTACT_SMTP_PORT: int(465),
+    CONTACT_SMTP_SECURE: bool(true),
+    CONTACT_SMTP_USER: z.string().default('velvet@hy8red.in'),
+    CONTACT_SMTP_PASS: optStr,
+    CONTACT_FROM: z.string().default('Velvet Pitch <velvet@hy8red.in>'),
+    CONTACT_TO: optStr,
   })
   .superRefine((env, ctx) => {
     const req = (key: keyof typeof env, why: string) => {

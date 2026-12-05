@@ -1047,6 +1047,8 @@ Clients:
 
 ## Site info (public landing + admin)
 
+`POST /v1/public/contact` — public, throttled 5/hour per IP. Body `{ name (1–100), email, subject? (≤150), message (10–5000), role?: 'brand'|'creator'|'other', website? (honeypot, must be empty) }`. Returns 202 `{ ok: true }`; 400 on invalid body; 503 `{ code: 'CONTACT_DISABLED' }` when `CONTACT_SMTP_PASS` is unset. Mails `CONTACT_TO` (defaults to `CONTACT_SMTP_USER`) via the separate `CONTACT_SMTP_*` transport with Reply-To set to the sender.
+
 `GET /v1/public/site-info` — public, throttled 120/min, `Cache-Control: public, max-age=60`, server-cached ~60s.
 
 ```json

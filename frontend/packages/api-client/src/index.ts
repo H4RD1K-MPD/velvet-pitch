@@ -18,6 +18,8 @@ export { qk } from './keys';
 export { authApi } from './endpoints/auth';
 export {
   metaApi,
+  contactApi,
+  type ContactRequest,
   uploadsApi,
   jobsApi,
   notificationsApi,

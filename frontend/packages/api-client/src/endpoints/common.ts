@@ -21,6 +21,19 @@ export const metaApi = {
   lookups: () => http.get<Lookups>('/meta/lookups'),
 };
 
+export interface ContactRequest {
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+  role?: 'brand' | 'creator' | 'other';
+  website?: string;
+}
+
+export const contactApi = {
+  send: (body: ContactRequest) => http.post<{ ok: boolean }>('/public/contact', body),
+};
+
 export const uploadsApi = {
   presign: (body: PresignRequest) => http.post<PresignResponse>('/uploads/presign', body),
   uploadFile: async (purpose: UploadPurpose, file: File, onProgress?: (fraction: number) => void): Promise<string> => {

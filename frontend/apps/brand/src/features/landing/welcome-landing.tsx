@@ -1,7 +1,7 @@
 'use client';
 
-import { http, useCatalog } from '@velvet/api-client';
-import { CountUp, GlassCard, GlitterField, GradientShell, SegmentedPills, SparkleDivider, ThemeToggle, VelvetLogo, cn, formatPaise, pillButtonClass } from '@velvet/ui';
+import { ApiError, contactApi, http, useCatalog, type ContactRequest } from '@velvet/api-client';
+import { CountUp, GlassCard, GlitterField, GradientShell, PillInput, PillSelect, PillTextarea, SegmentedPills, SparkleDivider, ThemeToggle, VelvetLogo, cn, formatPaise, pillButtonClass } from '@velvet/ui';
 import { ScreensReel } from './screens-reel';
 import { useAuth } from '@velvet/web-auth';
 import { useQuery } from '@tanstack/react-query';
@@ -37,7 +37,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { PricingView } from '@/features/growth/pricing-view';
 import { routes } from '@/lib/routes';
 import { jsonLd, siteUrl } from '@/lib/seo';
@@ -466,6 +466,96 @@ function Footer({ info }: { info: SiteInfo }) {
   );
 }
 
+function ContactForm() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const str = (k: string) => String(fd.get(k) ?? '').trim();
+    const role = str('role');
+    const body: ContactRequest = {
+      name: str('name'),
+      email: str('email'),
+      message: str('message'),
+      website: str('website'),
+      ...(str('subject') ? { subject: str('subject') } : {}),
+      ...(role === 'brand' || role === 'creator' || role === 'other' ? { role } : {}),
+    };
+    if (body.message.length < 10) {
+      setStatus('error');
+      setError('Please write a message of at least 10 characters.');
+      return;
+    }
+    setStatus('sending');
+    setError(null);
+    try {
+      await contactApi.send(body);
+      setStatus('sent');
+      form.reset();
+    } catch (err) {
+      setStatus('error');
+      if (err instanceof ApiError && err.status === 503 && err.is('CONTACT_DISABLED')) setError('Contact form is not configured yet. Please try again later.');
+      else if (err instanceof ApiError && err.status === 429) setError('Too many messages. Please try again in an hour.');
+      else if (err instanceof ApiError && err.status === 400) setError('Please check the fields and try again.');
+      else setError('Something went wrong sending your message. Please try again.');
+    }
+  }
+
+  return (
+    <GlassCard className="mx-auto max-w-2xl p-6 sm:p-8">
+      {status === 'sent' ? (
+        <div role="status" className="py-6 text-center">
+          <Send className="mx-auto size-8 text-accent-text" />
+          <p className="mt-3 text-title font-semibold text-on-surface">Message sent</p>
+          <p className="mt-1 text-body-sm text-on-surface-variant">Thanks for reaching out. We will reply to your email soon.</p>
+          <button type="button" className={cn(pillButtonClass({ variant: 'ghost' }), 'mt-5')} onClick={() => setStatus('idle')}>
+            Send another
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={onSubmit} className="grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <PillInput label="Name" name="name" required maxLength={100} autoComplete="name" />
+            <PillInput label="Email" name="email" type="email" required maxLength={254} autoComplete="email" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <PillSelect
+              label="I am a"
+              name="role"
+              placeholder="Select one"
+              defaultValue=""
+              options={[
+                { value: 'brand', label: 'Brand' },
+                { value: 'creator', label: 'Creator' },
+                { value: 'other', label: 'Other' },
+              ]}
+            />
+            <PillInput label="Subject" name="subject" maxLength={150} />
+          </div>
+          <PillTextarea label="Message" name="message" required minLength={10} maxLength={5000} rows={5} />
+          <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+            <label htmlFor="contact-website">Website</label>
+            <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
+          {error ? (
+            <p role="alert" className="text-body-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+          <div className="flex justify-end">
+            <button type="submit" disabled={status === 'sending'} className={pillButtonClass({ variant: 'accent' })}>
+              <Send className="size-4" /> {status === 'sending' ? 'Sending…' : 'Send message'}
+            </button>
+          </div>
+        </form>
+      )}
+    </GlassCard>
+  );
+}
+
 export function WelcomeLanding() {
   const { user } = useAuth();
   const site = useSiteInfo();
@@ -485,6 +575,7 @@ export function WelcomeLanding() {
           <nav aria-label="Welcome" className="flex items-center gap-2">
             <Link href="#about" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface md:inline">About</Link>
             <Link href="#faq" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface md:inline">FAQ</Link>
+            <Link href="#contact" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface md:inline">Contact</Link>
             <Link href="#plans" className="hidden text-label text-on-surface-variant hover:text-on-surface sm:inline">Plans</Link>
             <Link href="#analytics" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface sm:inline">Analytics</Link>
             <ThemeToggle />
@@ -628,6 +719,10 @@ export function WelcomeLanding() {
                 </details>
               ))}
             </div>
+          </Section>
+
+          <Section id="contact" eyebrow="Contact" title={<>Say <span className="italic text-accent">hello</span></>} intro="Questions, partnerships or feedback. Send a message and we will get back to you by email.">
+            <ContactForm />
           </Section>
         </main>
 
