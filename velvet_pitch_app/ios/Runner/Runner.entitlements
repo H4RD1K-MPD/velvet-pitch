@@ -6,9 +6,8 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:app.velvetpitch.in</string>
-		<string>applinks:velvetpitch.app</string>
-		<string>webcredentials:velvetpitch.app</string>
+		<string>applinks:velvetpitch.hy8red.in</string>
+		<string>webcredentials:velvetpitch.hy8red.in</string>
 	</array>
 </dict>
 </plist>

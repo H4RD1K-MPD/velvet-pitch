@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
 
 abstract final class Env {
-  static const String appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
+  static const bool _release = bool.fromEnvironment('dart.vm.product');
 
-  static const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:8090');
+  static const String appEnv = String.fromEnvironment('APP_ENV', defaultValue: _release ? 'prod' : 'dev');
+
+  static const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: _release ? 'https://velvetpitch.hy8red.in' : 'http://localhost:8090');
 
   static String get apiBaseUrl => _withV1(_platformHost(_apiBaseUrl));
 
-  static const String _webBaseUrl = String.fromEnvironment('WEB_BASE_URL', defaultValue: 'http://localhost:8090');
+  static const String _webBaseUrl = String.fromEnvironment('WEB_BASE_URL', defaultValue: _release ? 'https://velvetpitch.hy8red.in' : 'http://localhost:8090');
 
   static String get webBaseUrl => _strip(_platformHost(_webBaseUrl));
 
@@ -24,7 +26,7 @@ abstract final class Env {
   static bool get isProd => appEnv == 'prod';
 
   static const String deepLinkScheme = 'velvetpitch';
-  static const String appLinkHost = 'app.velvetpitch.in';
+  static const String appLinkHost = 'velvetpitch.hy8red.in';
 
   static String _platformHost(String url) {
     if (_keepLocalhost || kIsWeb || defaultTargetPlatform != TargetPlatform.android) return url;
