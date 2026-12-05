@@ -374,7 +374,7 @@ function Journey({ title, icon, steps }: { title: string; icon: ReactNode; steps
 function Footer({ info }: { info: SiteInfo }) {
   const legal = legalMeta.filter((l) => info.legal[l.key]);
   const socials = socialMeta.filter((s) => info.socials[s.key]);
-  const { contact, maker } = info;
+  const { contact } = info;
   return (
     <footer className="border-t border-outline/60 py-10">
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -447,20 +447,12 @@ function Footer({ info }: { info: SiteInfo }) {
             Hardik Kolge · hy8red.in
           </a>
         </p>
-        {maker.name ? (
-          <p className="min-w-0">
-            Built by{' '}
-            {maker.portfolioUrl ? (
-              <a href={maker.portfolioUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-text hover:underline">
-                {maker.name}
-              </a>
-            ) : (
-              <span className="font-semibold text-on-surface">{maker.name}</span>
-            )}
-            {maker.role ? <span> · {maker.role}</span> : null}
-            {maker.note ? <span className="block sm:inline"> · {maker.note}</span> : null}
-          </p>
-        ) : null}
+        <p className="min-w-0">
+          Built with{' '}
+          <a href="https://hy8red.in" target="_blank" rel="me noopener" className="font-semibold text-accent-text hover:underline">
+            HY8RED
+          </a>
+        </p>
       </div>
     </footer>
   );
