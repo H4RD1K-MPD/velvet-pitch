@@ -22,7 +22,7 @@ export function OffersBanner({ className }: { className?: string }) {
     <div className={className}>
       <div className="stagger-in grid gap-3">
         {offers.map((o) => (
-          <GlassCard key={o.id} radius="xl" padding="md" className="glass-rose fade-up relative overflow-hidden" aria-label={o.title}>
+          <GlassCard key={o.id} radius="xl" padding="md" className="glass-rose fade-up relative overflow-hidden text-on-surface dark:text-[color:var(--glass-on-rose)]" aria-label={o.title}>
             <div className="glitter pointer-events-none absolute inset-0 opacity-50" />
             <div className="relative flex flex-wrap items-center gap-3">
               <span className="icon-3d flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-on-primary">

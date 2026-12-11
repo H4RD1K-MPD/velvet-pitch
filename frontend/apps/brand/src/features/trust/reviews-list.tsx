@@ -9,11 +9,13 @@ import { Stars, ratingBreakdown } from './stars';
 
 export function RatingSummaryCard({ rating, reviews }: { rating?: RatingSummary | null; reviews: Review[] }) {
   const rows = ratingBreakdown(reviews.map((r) => r.overall));
+  // Callers without a server summary still have the reviews: derive the average instead of showing "—".
+  const average = rating?.average ?? (reviews.length ? reviews.reduce((sum, r) => sum + r.overall, 0) / reviews.length : null);
   return (
     <GlassCard radius="xl" padding="lg" className="fade-up flex flex-wrap items-center gap-6">
       <div className="text-center">
-        <p className="text-display tabular text-on-surface">{rating?.average != null ? rating.average.toFixed(1) : '—'}</p>
-        <Stars value={rating?.average ?? null} size={18} />
+        <p className="text-display tabular text-on-surface">{average != null ? average.toFixed(1) : '—'}</p>
+        <Stars value={average} size={18} />
         <p className="mt-1 text-caption text-on-surface-variant">{rating?.count ?? 0} ratings</p>
       </div>
       <ul aria-label="Star breakdown" className="min-w-48 flex-1 space-y-1.5">

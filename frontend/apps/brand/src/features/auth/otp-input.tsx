@@ -90,7 +90,7 @@ export function OtpInput({ value, onChange, onComplete, length = 6, disabled, er
             if (i < length - 1) focus(i + 1);
           }}
           className={cn(
-            'h-14 w-full min-w-0 max-w-14 rounded-[20px] bg-surface-solid text-center text-h2 tabular text-on-surface outline-none transition-shadow sm:h-16 sm:max-w-16',
+            'h-14 w-full min-w-0 max-w-14 rounded-[20px] border border-outline/60 bg-surface-solid text-center text-h2 tabular text-on-surface outline-none transition-shadow sm:h-16 sm:max-w-16',
             'focus:ring-2 focus:ring-accent/60 disabled:opacity-50',
             error && 'ring-2 ring-danger/60',
           )}

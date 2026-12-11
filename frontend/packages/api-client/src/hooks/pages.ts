@@ -67,8 +67,8 @@ export function useFollowPage() {
   });
 }
 
-export function useMyPages() {
-  return useQuery({ queryKey: qk.brand.pages.list, queryFn: async () => (await brandPagesApi.list()).data, staleTime: 60_000 });
+export function useMyPages(enabled = true) {
+  return useQuery({ queryKey: qk.brand.pages.list, queryFn: async () => (await brandPagesApi.list()).data, staleTime: 60_000, enabled });
 }
 export function useMyPage(id: string | null | undefined) {
   return useQuery({ queryKey: qk.brand.pages.detail(id ?? ''), queryFn: () => brandPagesApi.get(id as string), enabled: !!id });

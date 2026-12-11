@@ -26,8 +26,8 @@ export function useUpdateBrandProfile() {
   });
 }
 
-export function useCampaigns(q: BrandCampaignQuery = {}) {
-  return useQuery({ queryKey: qk.brand.campaigns.list(q), queryFn: () => brandApi.campaigns(q), placeholderData: keepPreviousData });
+export function useCampaigns(q: BrandCampaignQuery = {}, enabled = true) {
+  return useQuery({ queryKey: qk.brand.campaigns.list(q), queryFn: () => brandApi.campaigns(q), placeholderData: keepPreviousData, enabled });
 }
 export function useCampaign(id: string | null | undefined) {
   return useQuery({ queryKey: qk.brand.campaigns.detail(id ?? ''), queryFn: () => brandApi.campaign(id as string), enabled: !!id });

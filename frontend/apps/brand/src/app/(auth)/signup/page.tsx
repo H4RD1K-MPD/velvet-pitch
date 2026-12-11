@@ -72,6 +72,8 @@ function SignupForm() {
       router.push(next ? `${routes.verifyOtp}?next=${encodeURIComponent(next)}` : routes.verifyOtp);
     } catch (e) {
       setError('root', { message: errorMessage(e) });
+      // The banner sits above the form; bring it into view so the submit doesn't look like a no-op.
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
 
@@ -163,7 +165,20 @@ function SignupForm() {
               <CheckboxRow
                 checked={field.value}
                 onCheckedChange={field.onChange}
-                title="I agree to the Terms of Service and Privacy Policy"
+                className="rounded-sm"
+                label="I agree to the Terms of Service and Privacy Policy"
+                title={
+                  <>
+                    I agree to the{' '}
+                    <a href="/legal/terms/" target="_blank" rel="noopener noreferrer" className="text-accent-text underline">
+                      Terms of Service
+                    </a>{' '}
+                    and{' '}
+                    <a href="/legal/privacy/" target="_blank" rel="noopener noreferrer" className="text-accent-text underline">
+                      Privacy Policy
+                    </a>
+                  </>
+                }
                 description="Including the no-disintermediation policy: creator contact details are never shared."
               />
               {errors.terms?.message ? <p className="px-2 text-caption text-danger">{errors.terms.message}</p> : null}

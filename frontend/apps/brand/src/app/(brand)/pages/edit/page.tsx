@@ -1,7 +1,7 @@
 'use client';
 
 import { useMyPage, useUpdatePage } from '@velvet/api-client';
-import { ErrorState, PageHeader, SkeletonCard, pillButtonClass, toast } from '@velvet/ui';
+import { EmptyState, ErrorState, GlassCard, PageHeader, SkeletonCard, pillButtonClass, toast } from '@velvet/ui';
 import { BarChart3, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { BranchRequestCard } from '@/features/pages/branch-request';
@@ -36,7 +36,11 @@ export default function EditPagePage() {
           ) : undefined
         }
       />
-      {query.isPending ? (
+      {!id ? (
+        <GlassCard>
+          <EmptyState image="emptySearch" title="Page not found" description="This link is missing a page id." />
+        </GlassCard>
+      ) : query.isPending ? (
         <SkeletonCard lines={6} />
       ) : query.isError || !page ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />

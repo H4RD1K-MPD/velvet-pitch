@@ -93,7 +93,7 @@ function StaffView() {
             <ShieldCheck className="size-4" /> On
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-caption text-warning">
+          <span className="inline-flex items-center gap-1 text-caption text-[color-mix(in_oklab,var(--warning)_70%,var(--on-surface))]">
             <ShieldOff className="size-4" /> Pending
           </span>
         ),

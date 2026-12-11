@@ -39,7 +39,7 @@ function DueCell({ r }: { r: Dsr }) {
   if (!due) return <span>—</span>;
   const d = daysUntil(due);
   const done = r.status === 'completed' || r.status === 'rejected';
-  const tone = done ? 'text-on-surface-variant' : d !== null && d < 0 ? 'text-danger font-semibold' : d !== null && d <= 7 ? 'text-warning font-semibold' : 'text-on-surface';
+  const tone = done ? 'text-on-surface-variant' : d !== null && d < 0 ? 'text-danger font-semibold' : d !== null && d <= 7 ? 'text-[color-mix(in_oklab,var(--warning)_70%,var(--on-surface))] font-semibold' : 'text-on-surface';
   return (
     <span className={tone} title={formatDateTime(due)}>
       {formatDate(due)}

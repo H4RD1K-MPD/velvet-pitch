@@ -92,7 +92,7 @@ function LoginForm() {
               type="password"
               autoComplete="current-password"
               leadingIcon={<Lock />}
-              placeholder="••••••••••"
+              placeholder="Enter your password"
               error={form.formState.errors.password?.message}
               {...form.register('password')}
             />

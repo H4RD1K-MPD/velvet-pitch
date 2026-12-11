@@ -19,7 +19,7 @@ function StreakCard() {
   const s = check.data;
   const next = s ? nextMilestoneDays(s) : null;
   return (
-    <GlassCard radius="xl" padding="lg" className="glass-rose fade-up relative space-y-3 overflow-hidden" aria-label="Daily streak">
+    <GlassCard radius="xl" padding="lg" className="glass-rose text-on-surface dark:text-[color:var(--glass-on-rose)] fade-up relative space-y-3 overflow-hidden" aria-label="Daily streak">
       <SparkleBurst trigger={burst} />
       <div className="flex items-center gap-3">
         <span className={cn('flex size-14 items-center justify-center rounded-full bg-white/25', s && 'pop-in')}>

@@ -29,6 +29,7 @@ function Strip({ cards }: { cards: Card[] }) {
           key={i}
           src={c.src}
           alt=""
+          aria-hidden="true"
           loading="lazy"
           decoding="async"
           draggable={false}

@@ -8,7 +8,7 @@ export function useAiBrief() {
   return useMutation({ mutationFn: (body: AiBriefInput) => aiApi.brief(body) });
 }
 export function useCompetitorInsights(category?: string, enabled = true) {
-  return useQuery({ queryKey: ['insights', 'competitors', category ?? ''], queryFn: () => aiApi.competitors(category || undefined), enabled, retry: false, staleTime: 5 * 60_000 });
+  return useQuery({ queryKey: ['insights', 'competitors', category ?? ''], queryFn: () => aiApi.competitors(category || undefined), enabled, retry: false, staleTime: 5 * 60_000, meta: { inlinePaywall: true } });
 }
 export function useMyReports() {
   return useQuery({ queryKey: ['reports', 'mine'], queryFn: async () => (await reportsApi.mine()).data });

@@ -100,7 +100,7 @@ function CreatorView() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="min-w-0 break-words text-h2 text-on-surface">{c.name}</h2>
               {c.premium ? (
-                <span className="inline-flex items-center gap-1 rounded-pill bg-warning-soft px-2.5 py-1 text-caption font-semibold text-warning">
+                <span className="inline-flex items-center gap-1 rounded-pill bg-warning-soft px-2.5 py-1 text-caption font-semibold text-[color-mix(in_oklab,var(--warning)_70%,var(--on-surface))]">
                   <Sparkles className="size-3.5" /> Premium
                 </span>
               ) : null}

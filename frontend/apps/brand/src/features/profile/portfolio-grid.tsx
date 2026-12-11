@@ -24,8 +24,8 @@ export function PortfolioGrid({ items, limit }: { items: PortfolioItem[]; limit?
               aria-label={`Open ${it.title}`}
             >
               <ImageWithFallback src={it.coverUrl} fallback={images.coverCreatorDefault} alt="" fill />
-              <span className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
-              <span className="absolute inset-x-0 bottom-0 min-w-0 p-2.5 text-white">
+              <span className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
+              <span className="absolute inset-x-0 bottom-0 min-w-0 p-2.5 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
                 <span className="block truncate text-label font-semibold">{it.title}</span>
                 <span className="block truncate text-caption opacity-90">{it.brandName}</span>
               </span>

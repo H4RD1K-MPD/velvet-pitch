@@ -99,7 +99,7 @@ export function ReportCard({ r, onResolve, onAssign, busy }: { r: ReportAdmin; o
         {r.status === 'open' ? (
           <span
             data-testid="sla"
-            className={cn('inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-caption font-semibold', r.overdue ? 'animate-pulse bg-danger-soft text-danger' : 'bg-warning-soft text-warning')}
+            className={cn('inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-caption font-semibold', r.overdue ? 'animate-pulse bg-danger-soft text-danger' : 'bg-warning-soft text-[color-mix(in_oklab,var(--warning)_70%,var(--on-surface))]')}
           >
             <Clock className="size-3" /> {slaLabel(r.dueAt, r.overdue)}
           </span>

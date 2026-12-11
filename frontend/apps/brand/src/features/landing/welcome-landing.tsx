@@ -1,31 +1,26 @@
 'use client';
 
-import { ApiError, contactApi, http, useCatalog, type ContactRequest } from '@velvet/api-client';
-import { CountUp, GlassCard, GlitterField, GradientShell, PillInput, PillSelect, PillTextarea, SegmentedPills, SparkleDivider, ThemeToggle, VelvetLogo, cn, formatPaise, pillButtonClass } from '@velvet/ui';
+import { ApiError, contactApi, useCatalog, type ContactRequest } from '@velvet/api-client';
+import { GlassCard, GlitterField, GradientShell, PillInput, PillTextarea, SegmentedPills, SparkleDivider, cn, prefersReducedMotion, formatPaise, pillButtonClass } from '@velvet/ui';
 import { ScreensReel } from './screens-reel';
+import { aboutParagraphs } from './maker-section';
+import { SiteFooter, SiteHeader, SmartLink, TAGLINE, useSiteInfo } from './site-chrome';
 import { useAuth } from '@velvet/web-auth';
-import { useQuery } from '@tanstack/react-query';
 import {
   Apple,
   ArrowRight,
-  AtSign,
   BadgeCheck,
   BarChart3,
+  ChevronDown,
   Coins,
   FileText,
-  Gamepad2,
   Gem,
   Globe,
   Handshake,
   IdCard,
-  LifeBuoy,
   LineChart,
-  Mail,
-  MapPin,
   Megaphone,
-  MessageCircle,
   MessagesSquare,
-  Phone,
   Play,
   Rocket,
   Send,
@@ -37,84 +32,18 @@ import {
   Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { PricingView } from '@/features/growth/pricing-view';
 import { routes } from '@/lib/routes';
 import { jsonLd, siteUrl } from '@/lib/seo';
 
-type Link_ = string | null;
-
-export interface SiteInfo {
-  about: { name: string | null; tagline: string | null; description: string | null };
-  apps: { iosUrl: Link_; androidUrl: Link_; webUrl: Link_ };
-  legal: { privacyUrl: Link_; termsUrl: Link_; licenseUrl: Link_; agreementUrl: Link_; refundUrl: Link_; cookiesUrl: Link_ };
-  socials: Record<'facebook' | 'instagram' | 'linkedin' | 'x' | 'youtube' | 'threads' | 'whatsapp' | 'telegram' | 'discord' | 'github', Link_>;
-  contact: { email: Link_; phone: Link_; address: Link_; supportUrl: Link_ };
-  maker: { name: string | null; role: string | null; portfolioUrl: Link_; note: string | null };
-  stats: { creators: number | null; brands: number | null; campaigns: number | null; paidOutInr: number | null };
-}
-
-const fallback: SiteInfo = {
-  about: {
-    name: 'Velvet Pitch',
-    tagline: 'Where brands and creators make it happen.',
-    description:
-      'Velvet Pitch connects brands with verified Indian creators. Post campaigns, review applications, chat securely, track live posts and pay out with GST invoices — all in one place.',
-  },
-  apps: { iosUrl: null, androidUrl: null, webUrl: null },
-  legal: { privacyUrl: null, termsUrl: null, licenseUrl: null, agreementUrl: null, refundUrl: null, cookiesUrl: null },
-  socials: { facebook: null, instagram: null, linkedin: null, x: null, youtube: null, threads: null, whatsapp: null, telegram: null, discord: null, github: null },
-  contact: { email: null, phone: null, address: null, supportUrl: null },
-  maker: { name: null, role: null, portfolioUrl: null, note: null },
-  stats: { creators: null, brands: null, campaigns: null, paidOutInr: null },
-};
-
-function merge(d: Partial<SiteInfo> | undefined): SiteInfo {
-  if (!d) return fallback;
-  return {
-    about: { ...fallback.about, ...Object.fromEntries(Object.entries(d.about ?? {}).filter(([, v]) => v)) },
-    apps: { ...fallback.apps, ...d.apps },
-    legal: { ...fallback.legal, ...d.legal },
-    socials: { ...fallback.socials, ...d.socials },
-    contact: { ...fallback.contact, ...d.contact },
-    maker: { ...fallback.maker, ...d.maker },
-    stats: { ...fallback.stats, ...d.stats },
-  };
-}
-
-function useSiteInfo() {
-  return useQuery({
-    queryKey: ['public', 'site-info'],
-    queryFn: () => http.get<SiteInfo>('/public/site-info'),
-    staleTime: 5 * 60_000,
-    retry: 1,
-  });
-}
-
-function isExternal(url: string) {
-  return !url.startsWith('/');
-}
-
-function SmartLink({ href, className, children, label }: { href: string; className?: string; children: ReactNode; label?: string }) {
-  if (isExternal(href))
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className} aria-label={label}>
-        {children}
-      </a>
-    );
-  return (
-    <Link href={href} className={className} aria-label={label}>
-      {children}
-    </Link>
-  );
-}
 
 function Section({ id, eyebrow, title, intro, children }: { id: string; eyebrow: string; title: ReactNode; intro?: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="fade-up scroll-mt-20 py-12 sm:py-16">
       <div className="mx-auto mb-8 max-w-2xl text-center">
         <p className="text-label font-semibold uppercase tracking-wider text-accent-text">{eyebrow}</p>
-        <h2 id={`${id}-title`} className="mt-2 font-display text-headline text-on-surface sm:text-display">
+        <h2 id={`${id}-title`} className="mt-2 font-display text-[clamp(1.75rem,1.2rem+2.6vw,2.5rem)] leading-tight text-on-surface">
           {title}
         </h2>
         {intro ? <p className="mt-3 text-body text-on-surface-variant">{intro}</p> : null}
@@ -183,14 +112,45 @@ function Badge({ href, icon, top, name }: { href: string; icon: ReactNode; top: 
   );
 }
 
-function Stat({ label, value, money }: { label: string; value: number | null; money?: boolean }) {
-  if (value == null) return null;
+/** Animates from 0 to the first known target exactly once; later value changes render without re-animating. */
+function CountOnce({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const done = useRef(false);
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (done.current || !el || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
+    const target = value;
+    let raf = 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      done.current = true;
+      let start = 0;
+      const step = (t: number) => {
+        if (!start) start = t;
+        const k = Math.min(1, (t - start) / 1200);
+        setShown(k >= 1 ? null : Math.round(target * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for the first target only
+  }, []);
+  return <span ref={ref}>{(shown ?? value).toLocaleString('en-IN')}</span>;
+}
+
+function Stat({ label, value, money }: { label: string; value: ReactNode; money?: boolean }) {
   return (
     <div className="card-solid min-w-0 rounded-card p-5 text-center">
-      <p className="truncate font-display text-headline text-on-surface">
+      <p className="truncate font-display text-[clamp(2rem,1.5rem+2vw,2.75rem)] leading-tight text-on-surface tabular">
         {money ? '₹' : ''}
-        <CountUp value={value.toLocaleString('en-IN')} />
-        {money ? '' : '+'}
+        {typeof value === 'number' ? <CountOnce value={value} /> : value}
       </p>
       <p className="mt-1 text-label text-on-surface-variant">{label}</p>
     </div>
@@ -242,34 +202,6 @@ function Packs() {
   );
 }
 
-const socialMeta: { key: keyof SiteInfo['socials']; label: string; icon: ReactNode }[] = [
-  { key: 'facebook', label: 'Facebook', icon: <span className="text-label font-bold">f</span> },
-  { key: 'instagram', label: 'Instagram', icon: <span className="text-caption font-bold">IG</span> },
-  { key: 'linkedin', label: 'LinkedIn', icon: <span className="text-caption font-bold">in</span> },
-  { key: 'x', label: 'X', icon: <span className="text-label font-bold">𝕏</span> },
-  { key: 'youtube', label: 'YouTube', icon: <Play /> },
-  { key: 'threads', label: 'Threads', icon: <AtSign /> },
-  { key: 'whatsapp', label: 'WhatsApp', icon: <MessageCircle /> },
-  { key: 'telegram', label: 'Telegram', icon: <Send /> },
-  { key: 'discord', label: 'Discord', icon: <Gamepad2 /> },
-  { key: 'github', label: 'GitHub', icon: <span className="text-caption font-bold">GH</span> },
-];
-
-const legalMeta: { key: keyof SiteInfo['legal']; label: string }[] = [
-  { key: 'privacyUrl', label: 'Privacy' },
-  { key: 'termsUrl', label: 'Terms' },
-  { key: 'licenseUrl', label: 'Licence' },
-  { key: 'agreementUrl', label: 'Agreement' },
-  { key: 'refundUrl', label: 'Refunds' },
-  { key: 'cookiesUrl', label: 'Cookies' },
-];
-
-const aboutParagraphs = [
-  'Velvet Pitch is a full creator–brand collaboration platform. Brands post paid or barter campaigns, review applicants with trust scores and real audience data, chat securely, track live posts and pay through KYC-verified payouts with GST invoices. Creators build a showcase profile and media kit, discover campaigns and trending brands, apply with gems and credits, deliver content and get paid straight to their account.',
-  'Under the hood it is a NestJS + Postgres backend, Next.js web apps for brands, creators and admins, and a Flutter mobile app with the same features as the web. An admin console covers approvals, KYC, trust & safety, moderation, payouts, discrepancies, monetization (plans, packs, coupons, boosts), privacy requests, audit logs and staff roles with MFA.',
-  'The entire project is open source and free to copy, fork and reuse. Every screen, animation and flow on this site is part of that codebase.',
-];
-
 const brandJourney = [
   'Sign up, verify your business and set up your brand page and team.',
   'Post a paid or barter campaign with budget, slots, deliverables, niches and deadlines.',
@@ -288,39 +220,57 @@ const creatorJourney = [
   'Earn rewards, streaks, achievements and referral bonuses, and climb the leaderboard.',
 ];
 
-const makerSocials = [
-  { label: 'Instagram', handle: '@__h4rdik__', href: 'https://instagram.com/__h4rdik__' },
-  { label: 'GitHub', handle: 'ZUXXSU', href: 'https://github.com/ZUXXSU' },
-  { label: 'Figma', handle: 'All screens', href: 'https://www.figma.com/design/nOieJmZpzrvaHFSxsBbjOK' },
-  { label: 'Portfolio', handle: 'hy8red.in', href: 'https://hy8red.in' },
-];
-
 const faq = [
   {
-    q: 'Why is this website so girly?',
-    a: 'Because it can be. I could build this whole website with a completely different UI in no time, but since it is open source and totally free to copy-paste, I prefer not to make it "professional". I chose to keep it this girly — so girly not even girls would prefer it — while making sure the UI and animations are done at their peak.',
+    q: 'What does Velvet Pitch charge?',
+    a: 'Creating an account is free. Paid campaigns carry a 12–14% agency fee on the campaign value, shown upfront before you pay. Optional plans, boosts and packs are priced on the Plans page.',
   },
   {
-    q: 'Why not just make it look professional?',
-    a: 'Anyone can fork it and reskin it in an afternoon. The value is in the complete logic — campaigns, payouts, KYC, trust, admin and mobile — not the pink.',
+    q: 'How and when do creators get paid?',
+    a: 'Once a brand approves the delivered content, the payout is released to the creator’s KYC-verified bank account. Payout status, pending amounts and history are visible in the earnings ledger.',
   },
   {
-    q: 'Is this website perfect?',
-    a: 'No. There are still small things left, like minor UI touches here and there. I am bored at this point and dropping work on this project — just signing out.',
+    q: 'Do brands get GST invoices?',
+    a: 'Yes. Every paid campaign generates a GST tax invoice that brands can download from their dashboard.',
   },
   {
-    q: 'Is it really free to copy?',
-    a: 'Yes. The entire project is open source. Copy it, paste it, ship it, make it yours.',
+    q: 'How are creators verified?',
+    a: 'Creators complete KYC, connect their Instagram or YouTube accounts and build a trust score from real audience data, delivery history and moderation signals.',
   },
   {
-    q: 'Will it get more updates?',
-    a: 'Probably not. Everything that matters is done; take it from here.',
+    q: 'Are creator contact details shared with brands?',
+    a: 'No. Brands and creators chat through secure in-app messaging; phone numbers and emails stay protected.',
   },
   {
-    q: 'I need something about this project. Who do I ask?',
-    a: 'Just email me. Everything about this project for both creators and brands is on this page.',
+    q: 'Can I run barter campaigns?',
+    a: 'Yes. Brands can post paid or barter campaigns with deliverables, slots and deadlines.',
   },
 ];
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="card-solid rounded-card p-4">
+      <h3>
+        <button
+          type="button"
+          id={`${id}-q`}
+          aria-expanded={open}
+          aria-controls={`${id}-a`}
+          onClick={() => setOpen((v) => !v)}
+          className="flex w-full items-center justify-between gap-3 text-left text-title font-semibold text-on-surface"
+        >
+          {q}
+          <ChevronDown aria-hidden className={cn('size-5 shrink-0 text-accent-text transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
+        </button>
+      </h3>
+      <div id={`${id}-a`} role="region" aria-labelledby={`${id}-q`} hidden={!open}>
+        <p className="mt-3 text-body-sm text-on-surface-variant">{a}</p>
+      </div>
+    </div>
+  );
+}
 
 const structuredData = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Velvet Pitch', url: `${siteUrl}/` },
@@ -371,90 +321,27 @@ function Journey({ title, icon, steps }: { title: string; icon: ReactNode; steps
   );
 }
 
-function Footer({ info }: { info: SiteInfo }) {
-  const legal = legalMeta.filter((l) => info.legal[l.key]);
-  const socials = socialMeta.filter((s) => info.socials[s.key]);
-  const { contact } = info;
+/** Native select styled like PillInput (outline ring + plain chevron). */
+function RoleSelect() {
+  const id = useId();
   return (
-    <footer className="border-t border-outline/60 py-10">
-      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="min-w-0 space-y-3">
-          <VelvetLogo size={32} compact />
-          <p className="text-body-sm text-on-surface-variant">{info.about.tagline}</p>
-          {socials.length ? (
-            <ul className="flex flex-wrap gap-2">
-              {socials.map((s) => (
-                <li key={s.key}>
-                  <a
-                    href={info.socials[s.key]!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                    title={s.label}
-                    className="grid size-9 place-items-center rounded-full border border-outline/60 bg-surface-solid/70 text-on-surface transition-colors hover:border-accent hover:text-accent-text [&_svg]:size-4"
-                  >
-                    {s.icon}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-        <nav aria-label="Product" className="space-y-2">
-          <p className="text-label font-semibold text-on-surface">Product</p>
-          <ul className="space-y-1.5 text-body-sm text-on-surface-variant">
-            <li><Link className="hover:text-on-surface" href={routes.pricing}>Pricing</Link></li>
-            <li><Link className="hover:text-on-surface" href={routes.signup}>Create account</Link></li>
-            <li><Link className="hover:text-on-surface" href={routes.login}>Sign in</Link></li>
-          </ul>
-        </nav>
-        {legal.length ? (
-          <nav aria-label="Legal" className="space-y-2">
-            <p className="text-label font-semibold text-on-surface">Legal</p>
-            <ul className="space-y-1.5 text-body-sm text-on-surface-variant">
-              {legal.map((l) => (
-                <li key={l.key}>
-                  <SmartLink className="hover:text-on-surface" href={info.legal[l.key]!}>
-                    {l.label}
-                  </SmartLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-        {contact.email || contact.phone || contact.address || contact.supportUrl ? (
-          <address className="min-w-0 space-y-2 not-italic">
-            <p className="text-label font-semibold text-on-surface">Contact</p>
-            <ul className="space-y-1.5 text-body-sm text-on-surface-variant [&_svg]:size-4 [&_svg]:shrink-0">
-              {contact.email ? (
-                <li><a className="flex items-center gap-2 break-all hover:text-on-surface" href={`mailto:${contact.email}`}><Mail />{contact.email}</a></li>
-              ) : null}
-              {contact.phone ? (
-                <li><a className="flex items-center gap-2 hover:text-on-surface" href={`tel:${contact.phone.replace(/\s+/g, '')}`}><Phone />{contact.phone}</a></li>
-              ) : null}
-              {contact.address ? <li className="flex gap-2"><MapPin className="mt-0.5" />{contact.address}</li> : null}
-              {contact.supportUrl ? (
-                <li><SmartLink className="flex items-center gap-2 hover:text-on-surface" href={contact.supportUrl}><LifeBuoy />Help & support</SmartLink></li>
-              ) : null}
-            </ul>
-          </address>
-        ) : null}
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="px-2 text-label text-on-surface">I am a</label>
+      <div className="relative">
+        <select
+          id={id}
+          name="role"
+          defaultValue=""
+          className="h-cta w-full appearance-none rounded-pill bg-surface-solid pl-6 pr-12 text-body text-on-surface shadow-[inset_0_1px_2px_rgba(43,15,32,0.06),0_0_0_1px_var(--outline)] outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+        >
+          <option value="" disabled>Select one</option>
+          <option value="brand">Brand</option>
+          <option value="creator">Creator</option>
+          <option value="other">Other</option>
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant" />
       </div>
-      <div className="mt-8 flex flex-col gap-2 border-t border-outline/40 pt-6 text-caption text-on-surface-variant sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} {info.about.name} · Made by{' '}
-          <a href="https://hy8red.in" target="_blank" rel="me noopener" className="font-semibold text-accent-text hover:underline">
-            Hardik Kolge · hy8red.in
-          </a>
-        </p>
-        <p className="min-w-0">
-          Built with{' '}
-          <a href="https://hy8red.in" target="_blank" rel="me noopener" className="font-semibold text-accent-text hover:underline">
-            HY8RED
-          </a>
-        </p>
-      </div>
-    </footer>
+    </div>
   );
 }
 
@@ -514,23 +401,13 @@ function ContactForm() {
             <PillInput label="Email" name="email" type="email" required maxLength={254} autoComplete="email" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <PillSelect
-              label="I am a"
-              name="role"
-              placeholder="Select one"
-              defaultValue=""
-              options={[
-                { value: 'brand', label: 'Brand' },
-                { value: 'creator', label: 'Creator' },
-                { value: 'other', label: 'Other' },
-              ]}
-            />
+            <RoleSelect />
             <PillInput label="Subject" name="subject" maxLength={150} />
           </div>
-          <PillTextarea label="Message" name="message" required minLength={10} maxLength={5000} rows={5} />
-          <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-            <label htmlFor="contact-website">Website</label>
-            <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+          <PillTextarea label="Message" name="message" required minLength={10} maxLength={5000} rows={5} className="shadow-[inset_0_1px_2px_rgba(43,15,32,0.06),0_0_0_1px_var(--outline)]" />
+          <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+            <label htmlFor="contact-website">Leave this field empty</label>
+            <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           </div>
           {error ? (
             <p role="alert" className="text-body-sm text-danger">
@@ -550,40 +427,22 @@ function ContactForm() {
 
 export function WelcomeLanding() {
   const { user } = useAuth();
-  const site = useSiteInfo();
-  const info = merge(site.data);
+  const { info } = useSiteInfo();
   const [audience, setAudience] = useState<'creator' | 'brand'>(user?.kind === 'creator' ? 'creator' : 'brand');
   const { apps, stats } = info;
-  const hasStats = Object.values(stats).some((v) => v != null);
 
   return (
     <GradientShell decorated>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 sm:px-6 lg:px-8">
-        <header className="flex items-center justify-between gap-3 py-5">
-          <Link href={routes.home} aria-label={`${info.about.name} home`}>
-            <VelvetLogo size={34} compact />
-          </Link>
-          <nav aria-label="Welcome" className="flex items-center gap-2">
-            <Link href="#about" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface md:inline">About</Link>
-            <Link href="#faq" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface md:inline">FAQ</Link>
-            <Link href="#contact" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface md:inline">Contact</Link>
-            <Link href="#plans" className="hidden text-label text-on-surface-variant hover:text-on-surface sm:inline">Plans</Link>
-            <Link href="#analytics" className="hidden px-2 text-label text-on-surface-variant hover:text-on-surface sm:inline">Analytics</Link>
-            <ThemeToggle />
-            {user ? null : (
-              <Link href={routes.login} className={pillButtonClass({ size: 'sm', variant: 'ghost' })}>Sign in</Link>
-            )}
-          </nav>
-        </header>
+        <SiteHeader />
 
         <main id="main">
           <section className="relative isolate overflow-hidden rounded-card-xl px-5 py-14 text-center sm:px-10 sm:py-20">
             <ScreensReel />
             <GlitterField />
-            <div className="fade-up mx-auto max-w-3xl">
-              <p className="font-brand text-[48px] leading-none text-accent-text sm:text-[64px]">{info.about.name}</p>
-              <h1 className="mt-4 font-display text-display text-on-surface">{info.about.tagline}</h1>
+            <div className="fade-up relative mx-auto max-w-3xl rounded-card-xl bg-surface-solid/55 px-4 py-6 backdrop-blur-md dark:bg-black/55 sm:px-8">
+              <h1 className="font-display text-display text-on-surface">{TAGLINE}</h1>
               <p className="mx-auto mt-4 max-w-2xl text-body text-on-surface-variant">{info.about.description}</p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 {user ? (
@@ -649,7 +508,8 @@ export function WelcomeLanding() {
                 ]}
               />
             </div>
-            <PricingView key={audience} audience={audience} interactive={false} />
+            {/* No key: PricingView stays mounted so the Monthly/Yearly choice survives the audience switch. */}
+            <PricingView audience={audience} interactive={false} />
             <Packs />
             <div className="mt-8 text-center">
               <Link href={routes.pricing} className={pillButtonClass({ variant: 'ghost' })}>
@@ -660,56 +520,17 @@ export function WelcomeLanding() {
 
           <Section id="analytics" eyebrow="Analytics" title={<>Know what <span className="italic text-accent">works</span></>} intro="Detailed, real-time analytics for every campaign, page and payout.">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{analytics.map((f) => <Feature key={f.title} {...f} />)}</div>
-            {hasStats ? (
-              <div className={cn('mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4')}>
-                <Stat label="Creators" value={stats.creators} />
-                <Stat label="Brands" value={stats.brands} />
-                <Stat label="Campaigns" value={stats.campaigns} />
-                <Stat label="Paid out" value={stats.paidOutInr} money />
-              </div>
-            ) : null}
+            <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {stats.campaigns != null && stats.campaigns >= 100 ? <Stat label="Campaigns run" value={stats.campaigns} /> : <Stat label="Agency fee on paid campaigns" value="12–14%" />}
+              {stats.paidOutInr != null && stats.paidOutInr >= 100000 ? <Stat label="Paid out to creators" value={stats.paidOutInr} money /> : <Stat label="Every paid campaign" value="GST" />}
+              <Stat label="Payouts after approval" value="KYC" />
+              <Stat label="Creator contacts shared" value="0" />
+            </div>
           </Section>
 
-          <Section id="maker" eyebrow="The maker" title={<>Made by <span className="italic text-accent">Hardik Kolge</span></>} intro="A personal, open-source project. Free to copy, fork and reuse.">
-            <GlassCard radius="xl" padding="lg">
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                {makerSocials.map((s) => (
-                  <a key={s.label} href={s.href} target="_blank" rel={s.label === 'Portfolio' ? 'me noopener' : 'noopener noreferrer'} className={pillButtonClass({ variant: 'ghost' })}>
-                    {s.label} · {s.handle}
-                  </a>
-                ))}
-                {info.maker.portfolioUrl ? (
-                  <a href={info.maker.portfolioUrl} target="_blank" rel="noopener noreferrer" className={pillButtonClass({})}>
-                    Portfolio <ArrowRight className="size-4" />
-                  </a>
-                ) : null}
-                {info.contact.email ? (
-                  <a href={`mailto:${info.contact.email}`} className={pillButtonClass({ variant: 'ghost' })}>
-                    <Mail className="size-4" /> Email me
-                  </a>
-                ) : null}
-              </div>
-            </GlassCard>
-          </Section>
-
-          <Section id="faq" eyebrow="FAQ" title={<>Questions you were <span className="italic text-accent">dying</span> to ask</>}>
+          <Section id="faq" eyebrow="FAQ" title={<>Frequently asked <span className="italic text-accent">questions</span></>}>
             <div className="mx-auto grid max-w-3xl gap-3">
-              {faq.map((f) => (
-                <details key={f.q} className="card-solid group rounded-card p-4">
-                  <summary className="cursor-pointer list-none text-title font-semibold text-on-surface marker:hidden">
-                    <span className="flex items-center justify-between gap-3">
-                      {f.q}
-                      <ArrowRight className="size-4 shrink-0 text-accent-text transition-transform group-open:rotate-90 motion-reduce:transition-none" />
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-body-sm text-on-surface-variant">
-                    {f.a}
-                    {f.q.startsWith('I need') && info.contact.email ? (
-                      <> <a className="font-semibold text-accent-text hover:underline" href={`mailto:${info.contact.email}`}>{info.contact.email}</a></>
-                    ) : null}
-                  </p>
-                </details>
-              ))}
+              {faq.map((f) => <FaqItem key={f.q} {...f} />)}
             </div>
           </Section>
 
@@ -718,7 +539,7 @@ export function WelcomeLanding() {
           </Section>
         </main>
 
-        <Footer info={info} />
+        <SiteFooter info={info} />
       </div>
     </GradientShell>
   );

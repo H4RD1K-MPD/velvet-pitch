@@ -31,7 +31,13 @@ function makeQueryClient() {
       mutations: { retry: false },
     },
     mutationCache: new MutationCache({ onError: openPaywall }),
-    queryCache: new QueryCache({ onError: openPaywall }),
+    queryCache: new QueryCache({
+      // Background reads that render their own locked state (meta.inlinePaywall) must not pop the sheet on page load.
+      onError: (error, query) => {
+        if (query.meta?.inlinePaywall) return;
+        openPaywall(error);
+      },
+    }),
   });
 }
 

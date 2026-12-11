@@ -42,8 +42,9 @@ export function BoostBuilder({ side, onCreated }: { side: 'creator' | 'brand'; o
   const lookups = useLookups();
   const wallet = useWallet();
   const ent = useEntitlements();
-  const campaigns = useCampaigns(side === 'brand' ? { status: 'live', pageSize: 50 } : {});
-  const pages = useMyPages();
+  // Brand-only endpoints: skip them on the creator side (they 403 for creators).
+  const campaigns = useCampaigns(side === 'brand' ? { status: 'live', pageSize: 50 } : {}, side === 'brand');
+  const pages = useMyPages(side === 'brand');
   const me = useCreatorProfile(side === 'creator');
   const create = useCreateBoost();
   const allowed = side === 'brand' ? brandKinds : creatorKinds;
@@ -156,7 +157,7 @@ export function BoostBuilder({ side, onCreated }: { side: 'creator' | 'brand'; o
         />
       </GlassCard>
       <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-        <GlassCard radius="xl" padding="lg" className="glass-rose fade-up relative space-y-4" aria-label="Reach preview">
+        <GlassCard radius="xl" padding="lg" className="glass-rose text-on-surface dark:text-[color:var(--glass-on-rose)] fade-up relative space-y-4" aria-label="Reach preview">
           <SparkleBurst trigger={burst} />
           <p className="inline-flex items-center gap-2 text-label font-semibold">
             <Megaphone className="size-4" /> Estimated reach

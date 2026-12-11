@@ -1,7 +1,7 @@
 'use client';
 
 import { useCampaignRoi } from '@velvet/api-client';
-import { ErrorState, GlassCard, PageHeader } from '@velvet/ui';
+import { EmptyState, ErrorState, GlassCard, PageHeader } from '@velvet/ui';
 import { BenchmarkCard, RoiExportMenu, RoiLeaders, RoiTiles, RoiTimeline } from '@/features/brand-tools/roi-view';
 import { routes } from '@/lib/routes';
 import { useIdParam } from '@/lib/use-id-param';
@@ -12,7 +12,11 @@ export default function CampaignRoiPage() {
   return (
     <div className="space-y-6">
       <PageHeader backHref={id ? routes.campaign(id) : routes.roi} align="start" title={q.data?.campaign.title ?? 'Campaign ROI'} subtitle="Spend, reach and engagement for this campaign." actions={id ? <RoiExportMenu campaignId={id} /> : null} />
-      {q.isError ? (
+      {!id ? (
+        <GlassCard>
+          <EmptyState image="emptySearch" title="Campaign not found" description="This link is missing a campaign id." />
+        </GlassCard>
+      ) : q.isError ? (
         <GlassCard>
           <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         </GlassCard>

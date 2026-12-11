@@ -58,6 +58,13 @@ describe('pricing', () => {
     expect(onChoose).toHaveBeenCalled();
   });
 
+  it('shows whole-rupee monthly price, yearly total and a signup CTA when not interactive', () => {
+    render(<PlanCard plan={plan()} period="yearly" current={false} highlight={false} />);
+    expect(screen.getByText(/₹239\b/)).toBeInTheDocument();
+    expect(screen.getByText(/₹2,870 billed yearly/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/signup?plan=creator_plus');
+  });
+
   it('marks the current plan', () => {
     render(<PlanCard plan={plan()} period="monthly" current highlight={false} onChoose={vi.fn()} />);
     expect(screen.getByText('Current plan')).toBeInTheDocument();

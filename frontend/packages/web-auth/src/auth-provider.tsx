@@ -80,7 +80,10 @@ export function AuthProvider({ children, allowedKinds, onSessionExpired, loginPa
     retry: (count, e) => !(e instanceof ApiError && e.status < 500) && count < 2,
   });
 
-  const user = meQuery.data ?? null;
+  // An existing session of a kind this app doesn't serve (e.g. a creator cookie reaching the admin app)
+  // must read as signed-out here; assertKind only runs on fresh sign-ins.
+  const sessionUser = meQuery.data ?? null;
+  const user = sessionUser && allowedKinds && !allowedKinds.includes(sessionUser.kind) ? null : sessionUser;
   const status: AuthStatus = meQuery.isPending ? 'loading' : user ? 'authenticated' : 'anonymous';
 
   const assertKind = useCallback(

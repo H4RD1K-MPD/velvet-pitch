@@ -1,7 +1,7 @@
 'use client';
 
 import { usePublicMediaKit } from '@velvet/api-client';
-import { ErrorState, GlassCard, GradientShell, PageTransition, VelvetLoader, VelvetLogo, pillButtonClass } from '@velvet/ui';
+import { EmptyState, ErrorState, GlassCard, GradientShell, PageTransition, VelvetLoader, VelvetLogo, pillButtonClass } from '@velvet/ui';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { PageLoading } from '@/components/app-shell';
@@ -12,7 +12,14 @@ import { routes } from '@/lib/routes';
 function View() {
   const token = useIdParam('t');
   const q = usePublicMediaKit(token);
-  if (!token || q.isError) {
+  if (!token) {
+    return (
+      <GlassCard radius="xl" padding="lg">
+        <EmptyState image="emptySearch" title="Media kit not found" description="This link is missing its share code. Ask the creator for a fresh link." />
+      </GlassCard>
+    );
+  }
+  if (q.isError) {
     return (
       <GlassCard radius="xl" padding="lg">
         <ErrorState error={q.error ?? new Error('Media kit not found')} />

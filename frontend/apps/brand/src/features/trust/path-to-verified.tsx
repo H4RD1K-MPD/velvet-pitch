@@ -33,7 +33,7 @@ export function PathToVerified({ side }: { side: 'creator' | 'brand' }) {
       />
       <div className="flex flex-wrap items-center gap-2 text-label text-on-surface-variant">
         Current: {p.currentTier ? <TierBadge tier={p.currentTier} /> : <span>No badge yet</span>}
-        {p.pendingCandidate ? <span className="rounded-pill bg-warning-soft px-3 py-0.5 text-caption text-warning">{tierLabelOf(p.pendingCandidate.tier)} awaiting review</span> : null}
+        {p.pendingCandidate ? <span className="rounded-pill bg-warning-soft px-3 py-0.5 text-caption text-[color-mix(in_oklab,var(--warning)_70%,var(--on-surface))]">{tierLabelOf(p.pendingCandidate.tier)} awaiting review</span> : null}
       </div>
       {next ? (
         <>

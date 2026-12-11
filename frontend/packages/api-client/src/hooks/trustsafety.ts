@@ -27,8 +27,8 @@ export function useMyAudienceQuality() {
 export function useApplicationEscrow(applicationId: string | null | undefined) {
   return useQuery({ queryKey: [...ts, 'escrow', 'application', applicationId], queryFn: () => trustSafetyApi.applicationEscrow(applicationId as string), enabled: !!applicationId, retry: false });
 }
-export function useBrandEscrows(campaignId?: string) {
-  return useQuery({ queryKey: [...ts, 'escrow', 'brand', campaignId ?? 'all'], queryFn: () => trustSafetyApi.brandEscrows(campaignId) });
+export function useBrandEscrows(campaignId?: string, enabled = true) {
+  return useQuery({ queryKey: [...ts, 'escrow', 'brand', campaignId ?? 'all'], queryFn: () => trustSafetyApi.brandEscrows(campaignId), enabled });
 }
 export function useBrandEscrow(escrowId: string | null | undefined) {
   return useQuery({ queryKey: [...ts, 'escrow', 'detail', escrowId], queryFn: () => trustSafetyApi.brandEscrow(escrowId as string), enabled: !!escrowId });
@@ -36,8 +36,8 @@ export function useBrandEscrow(escrowId: string | null | undefined) {
 export function useCampaignProtection(campaignId: string | null | undefined) {
   return useQuery({ queryKey: [...ts, 'protection', campaignId], queryFn: () => trustSafetyApi.campaignProtection(campaignId as string), enabled: !!campaignId, retry: false });
 }
-export function useCreatorEscrows() {
-  return useQuery({ queryKey: [...ts, 'escrow', 'creator'], queryFn: trustSafetyApi.creatorEscrows });
+export function useCreatorEscrows(enabled = true) {
+  return useQuery({ queryKey: [...ts, 'escrow', 'creator'], queryFn: trustSafetyApi.creatorEscrows, enabled });
 }
 export function useCreatorEscrow(escrowId: string | null | undefined) {
   return useQuery({ queryKey: [...ts, 'escrow', 'creator', escrowId], queryFn: () => trustSafetyApi.creatorEscrow(escrowId as string), enabled: !!escrowId });

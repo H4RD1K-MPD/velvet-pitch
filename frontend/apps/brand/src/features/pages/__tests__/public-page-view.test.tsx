@@ -8,6 +8,10 @@ import { PublicPageView } from '../public-page-view';
 const state = vi.hoisted(() => ({ page: {} as Record<string, unknown>, follow: vi.fn() }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@velvet/web-auth', async (orig) => ({
+  ...(await orig<typeof import('@velvet/web-auth')>()),
+  useAuth: () => ({ status: 'authenticated', user: { id: 'u-creator', kind: 'creator' } }),
+}));
 vi.mock('@velvet/api-client', async (orig) => ({
   ...(await orig<typeof import('@velvet/api-client')>()),
   usePublicPage: () => state.page,

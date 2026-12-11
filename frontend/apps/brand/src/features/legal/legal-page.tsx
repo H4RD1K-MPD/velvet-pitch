@@ -1,10 +1,9 @@
 'use client';
 
 import { usePrivacyNotice } from '@velvet/api-client';
-import { GlassCard, GradientShell, VelvetLogo, PageHeader, formatDate } from '@velvet/ui';
+import { GlassCard, GradientShell, PageHeader, formatDate } from '@velvet/ui';
 import { ExternalLink } from 'lucide-react';
-import Link from 'next/link';
-import { routes } from '@/lib/routes';
+import { SiteFooter, SiteHeader, useSiteInfo } from '@/features/landing/site-chrome';
 
 export interface LegalSection {
   heading: string;
@@ -13,14 +12,13 @@ export interface LegalSection {
 
 export function LegalPage({ title, updated, sections, showNotice = false }: { title: string; updated: string; sections: LegalSection[]; showNotice?: boolean }) {
   const notice = usePrivacyNotice();
+  const { info } = useSiteInfo();
   return (
     <GradientShell>
+      <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 sm:px-6 lg:px-8">
+        <SiteHeader sectionBase="/" />
+      </div>
       <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6">
-        <div className="mb-4 flex items-center justify-between">
-          <Link href={routes.home} aria-label="Velvet Pitch home">
-            <VelvetLogo size={36} compact />
-          </Link>
-        </div>
         <PageHeader title={title} subtitle={`Last updated ${formatDate(updated)}`} align="start" />
         <GlassCard radius="xl" padding="lg" className="mt-4 space-y-8">
           {showNotice && notice.data ? (
@@ -62,6 +60,9 @@ export function LegalPage({ title, updated, sections, showNotice = false }: { ti
             </section>
           ))}
         </GlassCard>
+      </div>
+      <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 sm:px-6 lg:px-8">
+        <SiteFooter info={info} sectionBase="/" />
       </div>
     </GradientShell>
   );

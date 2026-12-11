@@ -30,7 +30,7 @@ export function ReferralLeaderboard({ referralsHref }: { referralsHref: string }
   const d = q.data;
   return (
     <div className="space-y-5">
-      <GlassCard radius="xl" padding="md" className="glass-rose fade-up relative overflow-hidden">
+      <GlassCard radius="xl" padding="md" className="glass-rose text-on-surface dark:text-[color:var(--glass-on-rose)] fade-up relative overflow-hidden">
         <div className="glitter pointer-events-none absolute inset-0 opacity-40" />
         <div className="relative flex flex-wrap items-center gap-4">
           <span className="icon-3d flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-on-primary">

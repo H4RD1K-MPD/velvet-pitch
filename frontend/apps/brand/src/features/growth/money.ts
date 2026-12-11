@@ -52,7 +52,7 @@ export function entitlementLabel(key: string): string {
     verifiedFastTrack: 'Verified fast-track',
     teamSeats: 'Team seats',
     pageCount: 'Brand pages',
-    branchPages: 'Branch pages',
+    branchPages: 'Extra locations (branch pages)',
     aiBriefWriter: 'AI brief writer',
     exportCsv: 'CSV exports',
     exportPdf: 'PDF exports',
@@ -63,6 +63,20 @@ export function entitlementLabel(key: string): string {
     carouselSlotsPerMonth: 'Carousel slots / month',
   };
   return map[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
+}
+
+/** Short explanation shown as a tooltip for labels that need context. */
+export function entitlementHint(key: string): string | undefined {
+  const map: Record<string, string> = {
+    pageCount: 'Separate brand profiles you can run from one account',
+    branchPages: 'Sub-pages for each outlet or city location of a brand',
+  };
+  return map[key];
+}
+
+/** Whole-rupee amount with Indian digit grouping, e.g. 2879000 paise -> ₹28,790. */
+export function formatRupees(paise: number): string {
+  return `₹${Math.round(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 }
 
 export function entitlementValue(v: number | boolean | undefined): string {

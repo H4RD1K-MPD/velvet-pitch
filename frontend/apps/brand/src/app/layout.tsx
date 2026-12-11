@@ -24,6 +24,7 @@ const brandFont = localFont({
   src: '../../public/fonts/GreatVibes-Regular.ttf',
   variable: '--font-brand',
   display: 'swap',
+  preload: true,
   weight: '400',
 });
 

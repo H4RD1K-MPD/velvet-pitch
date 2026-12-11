@@ -27,7 +27,7 @@ export function ReferralView() {
   };
   return (
     <div className="space-y-5">
-      <GlassCard radius="xl" padding="lg" className="glass-rose fade-up relative space-y-4 overflow-hidden">
+      <GlassCard radius="xl" padding="lg" className="glass-rose text-on-surface dark:text-[color:var(--glass-on-rose)] fade-up relative space-y-4 overflow-hidden">
         <div className="glitter pointer-events-none absolute inset-0 opacity-60" />
         <p className="inline-flex items-center gap-2 text-label font-semibold">
           <Gift className="size-4" /> Give 50 gems, get 100

@@ -123,7 +123,7 @@ function LoginForm() {
             type="password"
             autoComplete="current-password"
             leadingIcon={<Lock />}
-            placeholder="••••••••••"
+            placeholder="Enter your password"
             error={pw.formState.errors.password?.message}
             {...pw.register('password')}
           />

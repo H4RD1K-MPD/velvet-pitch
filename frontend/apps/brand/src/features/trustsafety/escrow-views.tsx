@@ -89,8 +89,9 @@ const ACTIVE = new Set(['awaiting_funding', 'funded', 'resolving']);
 const CLOSED = new Set(['released', 'refunded', 'split', 'cancelled']);
 
 export function EscrowList({ side, hrefFor }: { side: 'brand' | 'creator'; hrefFor: (id: string) => string }) {
-  const brand = useBrandEscrows();
-  const creator = useCreatorEscrows();
+  // Only fetch the caller's own side: the other endpoint is role-gated and would 403.
+  const brand = useBrandEscrows(undefined, side === 'brand');
+  const creator = useCreatorEscrows(side === 'creator');
   const q = side === 'brand' ? brand : creator;
   const [filter, setFilter] = useState<Filter>('all');
   const rows = useMemo(() => {
