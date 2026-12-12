@@ -41,7 +41,7 @@ function makeQueryClient() {
   });
 }
 
-const BRAND_PUBLIC_PATHS = ['/', '/legal', '/signup', '/forgot', '/reset', '/verify-otp', '/mfa', '/invite', '/p', '/pricing', '/welcome'] as const;
+const BRAND_PUBLIC_PATHS = ['/', '/legal', '/signup', '/forgot', '/reset', '/verify-otp', '/mfa', '/invite', '/p', '/pricing', '/welcome', '/about', '/forgot-password', '/c', '/mk'] as const;
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
